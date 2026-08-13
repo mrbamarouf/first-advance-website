@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import logoImage from "@/assets/first-advance-logo-light-transparent.png";
+import tarikSignature from "@/assets/tarik-bamarouf-signature.png";
 
 /* Premium Saudi architecture photography */
 import heroKafd from "@/assets/hero-riyadh-panorama.jpg";
@@ -430,6 +431,8 @@ const COPY = {
       contactTitle: "تواصل معنا",
       home: "الرئيسية",
       copyright: "جميع الحقوق محفوظة.",
+      creatorCredit: "تجربة رقمية من طارق بامعروف",
+      creatorAria: "زيارة موقع طارق بامعروف",
     },
   },
   en: {
@@ -708,6 +711,8 @@ const COPY = {
       contactTitle: "Contact Us Via",
       home: "Home",
       copyright: "All rights reserved.",
+      creatorCredit: "A Digital Experience by Tarik Bamarouf",
+      creatorAria: "Visit Tarik Bamarouf Portfolio",
     },
   },
 } as const;
@@ -788,6 +793,7 @@ function Index() {
       <Packages t={t} language={language} />
       <Contact t={t} language={language} />
       <Footer t={t} language={language} />
+      <CreatorCredit t={t} language={language} />
     </main>
   );
 }
@@ -2146,6 +2152,36 @@ function Footer({ t, language }: LocalizedSectionProps) {
         <div>{t.location}</div>
       </div>
     </footer>
+  );
+}
+
+function CreatorCredit({ t, language }: LocalizedSectionProps) {
+  const isEnglish = language === "en";
+
+  return (
+    <aside className="bg-[oklch(0.125_0.022_168)] text-paper/55">
+      <div className="container-x pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 md:pt-4">
+        <a
+          href="https://tarikbamarouf.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.footer.creatorAria}
+          dir={isEnglish ? "ltr" : "rtl"}
+          className={`group mx-auto flex min-h-11 w-fit max-w-full items-center justify-center gap-3 border-t border-paper/10 px-2 pt-3 text-[11.5px] leading-none transition duration-300 hover:text-accent-gold focus-visible:outline-accent-gold max-sm:flex-col max-sm:gap-1.5 max-sm:text-center ${
+            isEnglish ? "text-left" : "text-right"
+          }`}
+        >
+          <img
+            src={tarikSignature}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="h-auto w-[86px] shrink-0 object-contain opacity-70 transition duration-300 group-hover:opacity-95 sm:w-[98px]"
+          />
+          <span className="tracking-normal">{t.footer.creatorCredit}</span>
+        </a>
+      </div>
+    </aside>
   );
 }
 
