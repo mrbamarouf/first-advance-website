@@ -1,0 +1,73 @@
+name: Deploy First Advance to Vercel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: vercel-destination-first-advance
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.repository == 'mrbamarouf/first-advance-website' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERCEL_ORG_ID: team_r2MpG3kKV2eryacflgMG6drY
+      VERCEL_PROJECT_ID: prj_xv944qk8cMRuTZgtt87LZzOnsqnJ
+      VERCEL_PROJECT_NAME: first-advance-website
+      VERCEL_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: "24"
+
+      - name: Install the pinned Vercel CLI
+        working-directory: ${{ runner.temp }}
+        run: npm install --global vercel@59.11.7
+
+      - name: Authenticate to the destination project
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: team_r2MpG3kKV2eryacflgMG6drY
+          audience: https://github.com/mrbamarouf
+
+      - name: Verify the destination project and owner
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code HEAD
+          vercel api "/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}" \
+            --raw --non-interactive |
+            jq -e --arg project "$VERCEL_PROJECT_ID" --arg owner "$VERCEL_ORG_ID" --arg name "$VERCEL_PROJECT_NAME" \
+              '.id == $project and .accountId == $owner and .name == $name' >/dev/null
+
+      - name: Build and deploy on Vercel
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PRODUCTION_CHECK: ${{ contains(github.event.head_commit.message, '[vercel-production-check]') }}
+        run: |
+          set -euo pipefail
+          flags=(--project "$VERCEL_PROJECT_ID" --yes --non-interactive --archive=tgz)
+          # Exercise a production build without assigning the live domains.
+          if [[ "$PRODUCTION_CHECK" == true ]]; then
+            flags+=(--prod --skip-domain)
+          elif [[ "$EVENT_NAME" == push ]]; then
+            flags+=(--prod)
+          else
+            flags+=(--target=preview)
+          fi
+          vercel deploy "${flags[@]}"
