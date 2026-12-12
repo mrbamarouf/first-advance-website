@@ -1679,9 +1679,9 @@ function Process({ t, language }: LocalizedSectionProps) {
   const steps = t.process.steps;
   return (
     <section id="process" className="relative bg-canvas border-t border-rule overflow-hidden">
-      <div className="relative container-x py-8 md:py-32">
+      <div className="relative container-x py-8 md:py-32 xl:py-24">
         <div
-          className={`grid md:grid-cols-12 gap-4 md:gap-10 items-end mb-5 md:mb-16 max-md:border max-md:border-rule max-md:bg-stone max-md:p-4 ${englishMobile}`}
+          className={`grid md:grid-cols-12 gap-4 md:gap-10 items-end mb-5 md:mb-16 xl:block xl:mb-10 xl:text-start max-md:border max-md:border-rule max-md:bg-stone max-md:p-4 ${englishMobile}`}
         >
           <div className="md:col-span-6">
             <SectionKicker label={t.process.kicker} />
@@ -1689,7 +1689,7 @@ function Process({ t, language }: LocalizedSectionProps) {
               {t.process.title}
             </h2>
           </div>
-          <p className="md:col-span-4 md:col-start-9 text-[13.8px] md:text-[14.5px] leading-[1.7] md:leading-[1.95] text-ink/70 max-md:border-t max-md:border-rule max-md:pt-3.5">
+          <p className="md:col-span-4 md:col-start-9 text-[13.8px] md:text-[14.5px] leading-[1.7] md:leading-[1.95] text-ink/70 xl:mt-4 xl:max-w-3xl xl:text-[19px] xl:leading-[1.75] xl:text-ink/90 max-md:border-t max-md:border-rule max-md:pt-3.5">
             {t.process.intro}
           </p>
         </div>
@@ -1721,38 +1721,27 @@ function Process({ t, language }: LocalizedSectionProps) {
 
         <div className="relative hidden md:block">
           <div aria-hidden className={centerRail} />
-          <ol className={`space-y-0 max-md:border-rule ${mobileTimeline} ${englishMobile}`}>
+          <ol className={`space-y-0 xl:grid xl:auto-rows-fr max-md:border-rule ${mobileTimeline} ${englishMobile}`}>
             {steps.map((s, i) => {
-              const rightSide = i % 2 === 0;
-              const itemPlacement =
-                language === "en"
-                  ? rightSide
-                    ? "md:pr-16 md:col-start-1"
-                    : "md:pl-16 md:col-start-2"
-                  : rightSide
-                    ? "md:pr-16 md:col-start-1"
-                    : "md:pl-16 md:col-start-2";
-              const itemAlignment =
-                language === "en" && rightSide
-                  ? "md:ml-auto"
-                  : language === "ar" && rightSide
-                    ? "md:mr-auto"
-                    : "";
+              const firstColumn = i % 2 === 0;
+              const itemPlacement = firstColumn
+                ? "md:col-start-1 md:max-xl:pr-16 xl:pe-14 xl:text-end"
+                : "md:col-start-2 md:max-xl:pl-16 xl:ps-14";
               return (
                 <li key={s.n} className="relative grid md:grid-cols-2 items-stretch">
                   <span aria-hidden className={mobileMarker} />
-                  <span aria-hidden className={centerMarker} />
-                  <div className={`py-5 md:py-14 ${itemPlacement}`}>
+                  <span aria-hidden className={`${centerMarker} xl:-translate-y-1/2`} />
+                  <div className={`py-5 md:py-14 xl:py-4 ${itemPlacement}`}>
                     <div
-                      className={`max-w-md ${itemAlignment} ${englishMobile}`}
+                      className={`max-w-md xl:max-w-lg ${firstColumn ? "md:ms-auto" : ""} ${englishMobile}`}
                       dir={language === "en" ? "ltr" : "rtl"}
                     >
-                      <div className="flex items-baseline gap-3 md:gap-4 mb-2.5 md:mb-4">
+                      <div className="flex items-baseline gap-3 md:gap-4 mb-2.5 md:mb-4 xl:block xl:mb-2">
                         <span className="font-serif text-[2.35rem] md:text-[3rem] leading-none text-accent-gold">
                           {s.n}
                         </span>
                       </div>
-                      <h3 className="text-[1.08rem] md:text-2xl font-semibold text-navy-deep mb-2.5 md:mb-3">
+                      <h3 className="text-[1.08rem] md:text-2xl font-semibold text-navy-deep mb-2.5 md:mb-3 xl:mb-0">
                         {s.t}
                       </h3>
                       <p className="text-[14px] md:text-[14.5px] leading-[1.85] md:leading-[1.95] text-ink/75">
